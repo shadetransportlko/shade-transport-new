@@ -1,17 +1,16 @@
-// Shade Transport Private Limited — Slide Animation & Interaction Engine
-// Mirrors LogiNord reference choreography:
-//   - Curtain hero parallax
-//   - Count-up KPIs & infinite client logo marquee
-//   - Dual Sticky-Split Scroll-Spy Slide Stacks (Services Light + Industries Deep Espresso)
-//   - Horizontal spring-eased Fleet Carousel + Filterable 12-Vehicle Catalog + Modal
-//   - Interactive Pan-India Network Arcs & Seaports Map
-//   - FAQ Accordion & Instant Callback Toast
+// Shade Transport Private Limited — Clean Interactive & Mobile Carousel Engine
+// - Zero wheel-hijacking: pure natural sticky split-column scroll on desktop (> 768px)
+// - Mobile-only (<= 768px) horizontal auto-sliding carousels (infinite loop, touch pause, dots)
+// - Easily adjust auto-slide interval below between 3000 (3s) and 5000 (5s)
+
+const MOBILE_SLIDE_INTERVAL_MS = 3000;
 
 (function () {
   const $ = (sel, ctx = document) => ctx.querySelector(sel);
   const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
 
   const WA_BASE = `https://wa.me/${window.COMPANY.whatsapp}?text=`;
+  const isMobileView = () => window.matchMedia('(max-width: 768px)').matches;
 
   function showToast(msg) {
     const t = $('#toast');
@@ -39,7 +38,145 @@
   }
 
   /* -------------------------------------------------------------------
-     1. RENDER DATA SECTIONS
+     0. HERO SCROLL-BASED VIDEO FRAME ANIMATION (240 frames, zero overlays)
+     ------------------------------------------------------------------- */
+  function initHeroScrollFrames() {
+    const track = $('#home');
+    const canvas = $('#heroFrameCanvas');
+    if (!track || !canvas) return;
+    const ctx = canvas.getContext('2d', { alpha: false });
+    if (!ctx) return;
+
+    const TOTAL_FRAMES = 240;
+    const framePath = idx => `assets/hero-frames/frame_${String(idx).padStart(6, '0')}.jpg`;
+    const frames = new Array(TOTAL_FRAMES + 1); // 1-indexed
+    const loaded = new Array(TOTAL_FRAMES + 1).fill(false);
+
+    let targetFrame = 1;
+    let renderedFrame = 1;
+    let lastDrawnIdx = -1;
+    let needsDraw = true;
+    let rafActive = false;
+
+    function resizeCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = canvas.clientWidth || window.innerWidth;
+      const h = canvas.clientHeight || window.innerHeight;
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+        needsDraw = true;
+        lastDrawnIdx = -1;
+      }
+      scheduleRender();
+    }
+
+    function findNearestLoaded(desired) {
+      if (loaded[desired]) return desired;
+      for (let d = 1; d < TOTAL_FRAMES; d++) {
+        if (desired - d >= 1 && loaded[desired - d]) return desired - d;
+        if (desired + d <= TOTAL_FRAMES && loaded[desired + d]) return desired + d;
+      }
+      return -1;
+    }
+
+    function drawCover(img) {
+      const cw = canvas.width;
+      const ch = canvas.height;
+      const iw = img.naturalWidth || 1280;
+      const ih = img.naturalHeight || 720;
+      const scale = Math.max(cw / iw, ch / ih);
+      const sw = cw / scale;
+      const sh = ch / scale;
+      const sx = (iw - sw) * 0.5;
+      const sy = (ih - sh) * 0.5;
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, cw, ch);
+    }
+
+    function updateTargetFromScroll() {
+      const rect = track.getBoundingClientRect();
+      const maxScroll = Math.max(1, track.offsetHeight - window.innerHeight);
+      const scrolled = Math.min(maxScroll, Math.max(0, -rect.top));
+      const progress = scrolled / maxScroll;
+      targetFrame = 1 + progress * (TOTAL_FRAMES - 1);
+      scheduleRender();
+    }
+
+    function renderTick() {
+      rafActive = false;
+      const diff = targetFrame - renderedFrame;
+      if (Math.abs(diff) > 0.08) {
+        renderedFrame += diff * 0.18;
+        needsDraw = true;
+      } else if (renderedFrame !== targetFrame) {
+        renderedFrame = targetFrame;
+        needsDraw = true;
+      }
+
+      if (needsDraw) {
+        const desiredIdx = Math.min(TOTAL_FRAMES, Math.max(1, Math.round(renderedFrame)));
+        const drawIdx = findNearestLoaded(desiredIdx);
+        if (drawIdx !== -1 && (drawIdx !== lastDrawnIdx || lastDrawnIdx === -1)) {
+          drawCover(frames[drawIdx]);
+          lastDrawnIdx = drawIdx;
+        }
+        needsDraw = false;
+      }
+
+      if (Math.abs(targetFrame - renderedFrame) > 0.08) {
+        scheduleRender();
+      }
+    }
+
+    function scheduleRender() {
+      if (!rafActive) {
+        rafActive = true;
+        requestAnimationFrame(renderTick);
+      }
+    }
+
+    // Build progressive load queue: Frame 1 first, then keyframes, then all remaining frames
+    const queue = [1];
+    const seen = new Set([1]);
+    for (let i = 9; i <= TOTAL_FRAMES; i += 8) {
+      if (!seen.has(i)) { queue.push(i); seen.add(i); }
+    }
+    if (!seen.has(TOTAL_FRAMES)) { queue.push(TOTAL_FRAMES); seen.add(TOTAL_FRAMES); }
+    for (let i = 2; i < TOTAL_FRAMES; i++) {
+      if (!seen.has(i)) { queue.push(i); seen.add(i); }
+    }
+
+    let qPos = 0;
+    const CONCURRENCY = 6;
+    function pumpQueue() {
+      if (qPos >= queue.length) return;
+      const idx = queue[qPos++];
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => {
+        frames[idx] = img;
+        loaded[idx] = true;
+        if (idx === 1 || Math.abs(idx - Math.round(renderedFrame)) <= 4) {
+          needsDraw = true;
+          lastDrawnIdx = -1;
+          scheduleRender();
+        }
+        pumpQueue();
+      };
+      img.onerror = () => pumpQueue();
+      img.src = framePath(idx);
+    }
+
+    window.addEventListener('resize', resizeCanvas, { passive: true });
+    window.addEventListener('scroll', updateTargetFromScroll, { passive: true });
+
+    resizeCanvas();
+    updateTargetFromScroll();
+    for (let c = 0; c < CONCURRENCY; c++) pumpQueue();
+  }
+
+  /* -------------------------------------------------------------------
+     1. RENDER CORE DATA SECTIONS
      ------------------------------------------------------------------- */
   function renderKPIs() {
     const grid = $('#kpiGrid');
@@ -66,13 +203,13 @@
     `).join('');
   }
 
-  function renderServicesSlides() {
+  function renderServicesCards() {
     const stack = $('#servicesStack');
     const jumps = $('#serviceJumpList');
     if (!stack || !jumps) return;
 
     jumps.innerHTML = window.SERVICES_SLIDES.map((s, i) => `
-      <button type="button" class="sticky-jump-item${i === 0 ? ' is-active' : ''}" data-jump="service-slide-${i}">
+      <button type="button" class="sticky-jump-item${i === 0 ? ' is-active' : ''}" data-jump="service-card-${i}">
         <span class="jump-idx">${s.index}</span>
         <span>${s.title}</span>
       </button>
@@ -82,22 +219,22 @@
       const href = s.href ? s.href : `${WA_BASE}${encodeURIComponent(s.msg)}`;
       const ext = s.href ? '' : 'target="_blank" rel="noopener noreferrer"';
       return `
-        <article class="editorial-slide-card" id="service-slide-${i}" data-spy="service" data-idx="${i}">
-          <div class="slide-meta-row">
-            <span class="slide-index">${s.index}</span>
-            <span class="slide-eyebrow-tag">${s.eyebrow}</span>
-          </div>
-          <div class="slide-title-row">
-            <h3 class="slide-title">${s.title}</h3>
-            <a href="${href}" ${ext} class="slide-action-link">
-              ${s.cta}
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-            </a>
-          </div>
+        <article class="editorial-slide-card" id="service-card-${i}" data-spy="service" data-idx="${i}">
           <div class="slide-media-frame">
-            <img src="${s.image}" alt="${s.title} — Shade Transport" decoding="async" />
+            <img src="${s.image}" alt="${s.alt || s.title}" loading="lazy" decoding="async" />
           </div>
-          <div class="slide-caption-bar">
+          <div class="slide-body-below">
+            <div class="slide-meta-row">
+              <span class="slide-index">${s.index}</span>
+              <span class="slide-eyebrow-tag">${s.eyebrow}</span>
+            </div>
+            <div class="slide-title-row">
+              <h3 class="slide-title">${s.title}</h3>
+              <a href="${href}" ${ext} class="slide-action-link">
+                ${s.cta}
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </a>
+            </div>
             <p class="slide-desc">${s.desc}</p>
             <div class="slide-tags">
               ${s.tags.map(t => `<span class="tag-pill">${t}</span>`).join('')}
@@ -108,52 +245,53 @@
     }).join('');
   }
 
-  function renderIndustriesSlides() {
+  function renderIndustriesCards() {
     const stack = $('#industriesStack');
     const jumps = $('#industryJumpList');
     if (!stack || !jumps) return;
 
     jumps.innerHTML = window.INDUSTRIES_SLIDES.map((s, i) => `
-      <button type="button" class="sticky-jump-item${i === 0 ? ' is-active' : ''}" data-jump="industry-slide-${i}">
+      <button type="button" class="sticky-jump-item${i === 0 ? ' is-active' : ''}" data-jump="industry-card-${i}">
         <span class="jump-idx">${s.index}</span>
         <span>${s.title}</span>
       </button>
     `).join('');
 
     const cards = window.INDUSTRIES_SLIDES.map((s, i) => `
-      <article class="industry-slide-card" id="industry-slide-${i}" data-spy="industry" data-idx="${i}" data-jump-filter="${s.fleetFilter}">
-        <div class="slide-meta-row">
-          <span class="slide-index">${s.index}</span>
-          <span class="slide-eyebrow-tag" style="color:rgba(255,255,255,0.48);">TAILORED LOGISTICS</span>
-        </div>
-        <div class="slide-title-row">
-          <h3 class="slide-title">${s.title}</h3>
-          <span class="slide-action-link">View Fleet →</span>
-        </div>
+      <article class="industry-slide-card" id="industry-card-${i}" data-spy="industry" data-idx="${i}" data-jump-filter="${s.fleetFilter}">
         <div class="slide-media-frame">
-          <img src="${s.image}" alt="${s.title}" decoding="async" />
+          <img src="${s.image}" alt="${s.alt || s.title}" loading="lazy" decoding="async" />
         </div>
-        <div class="slide-caption-bar">
+        <div class="slide-body-below">
+          <div class="slide-meta-row">
+            <span class="slide-index">${s.index}</span>
+            <span class="slide-eyebrow-tag">TAILORED LOGISTICS</span>
+          </div>
+          <div class="slide-title-row">
+            <h3 class="slide-title">${s.title}</h3>
+            <span class="slide-action-link">Explore Fleet →</span>
+          </div>
           <p class="slide-desc">${s.desc}</p>
         </div>
       </article>
     `).join('');
 
-    // Signature vibrant solid orange block at bottom of dark stack (LogiNord 00:19)
     const orangeCard = `
-      <div class="orange-spotlight-card reveal">
-        <div>
-          <div style="font-family:var(--font-mono); font-size:0.74rem; letter-spacing:0.1em; opacity:0.86; margin-bottom:10px;">24/7 CUSTOM DISPATCH</div>
-          <h3>Need urgent fleet placement across India?</h3>
-          <p style="margin-top:10px;">Speak directly with our Lucknow dispatch control desk for immediate FTL, 32ft container, reefer, or ODC trailer quotes.</p>
-        </div>
-        <div style="display:flex; flex-wrap:wrap; gap:12px;">
-          <a href="${WA_BASE}${encodeURIComponent('Hi Shade Transport, I need urgent fleet placement. Please share rates.')}" target="_blank" rel="noopener noreferrer" class="btn-white-solid">
-            Get Instant Quote →
-          </a>
-          <a href="tel:+919956750380" class="btn-ghost-light" style="border-color:rgba(255,255,255,0.48);">
-            Call +91 9956750380
-          </a>
+      <div class="orange-spotlight-wrap">
+        <div class="orange-spotlight-card">
+          <div>
+            <div style="font-family:var(--font-mono); font-size:0.74rem; letter-spacing:0.1em; opacity:0.9; margin-bottom:10px;">24/7 CUSTOM DISPATCH</div>
+            <h3>Need urgent fleet placement across India?</h3>
+            <p style="margin-top:10px;">Speak directly with our Lucknow HQ dispatch control desk for immediate FTL, 32ft container, reefer, or ODC trailer quotes.</p>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:12px;">
+            <a href="${WA_BASE}${encodeURIComponent('Hi Shade Transport, I would like to request an urgent freight quote.')}" target="_blank" rel="noopener noreferrer" class="btn-white-solid">
+              Request a Freight Quote →
+            </a>
+            <a href="tel:+919956750380" class="btn-ghost-light" style="border-color:rgba(255,255,255,0.52);">
+              Call +91 99567 50380
+            </a>
+          </div>
         </div>
       </div>
     `;
@@ -176,7 +314,134 @@
   }
 
   /* -------------------------------------------------------------------
-     2. FLEET HORIZONTAL SLIDING CAROUSEL & 12-VEHICLE CATALOG
+     2. MOBILE-ONLY HORIZONTAL AUTO-SLIDING CAROUSELS (<= 768px)
+        - Infinite loop, smooth horizontal slide every 3s (adjustable)
+        - Pauses on touch/swipe/hold, resumes cleanly after release
+        - Navigation dots below slider show & select active slide
+        - Automatically disabled on desktop (> 768px)
+     ------------------------------------------------------------------- */
+  function createMobileAutoSlider(wrapSel, trackSel, dotsSel, intervalMs) {
+    const wrap = $(wrapSel);
+    const track = $(trackSel);
+    const dotsEl = $(dotsSel);
+    if (!wrap || !track || !dotsEl) return;
+
+    const slides = Array.from(track.children);
+    const total = slides.length;
+    if (total <= 1) return;
+
+    dotsEl.innerHTML = slides.map((_, i) => `
+      <button type="button" class="mobile-dot${i === 0 ? ' is-active' : ''}" data-mdot="${i}" aria-label="Show slide ${i + 1} of ${total}"></button>
+    `).join('');
+
+    let index = 0;
+    let timer = null;
+    let paused = false;
+    let resumeTimeout = null;
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    function updateDots() {
+      $$('.mobile-dot', dotsEl).forEach((d, i) => d.classList.toggle('is-active', i === index));
+    }
+
+    function applyTransform() {
+      if (isMobileView()) {
+        track.style.transform = `translate3d(-${index * 100}%, 0, 0)`;
+      } else {
+        track.style.transform = '';
+      }
+      updateDots();
+    }
+
+    function goTo(nextIdx) {
+      index = ((nextIdx % total) + total) % total;
+      applyTransform();
+    }
+
+    function stopAuto() {
+      if (timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    }
+
+    function startAuto() {
+      stopAuto();
+      if (!isMobileView() || paused) return;
+      timer = setInterval(() => {
+        if (!paused && isMobileView()) {
+          goTo(index + 1);
+        }
+      }, intervalMs);
+    }
+
+    function pauseNow() {
+      paused = true;
+      stopAuto();
+      clearTimeout(resumeTimeout);
+    }
+
+    function resumeLater(delay = 1400) {
+      clearTimeout(resumeTimeout);
+      resumeTimeout = setTimeout(() => {
+        paused = false;
+        startAuto();
+      }, delay);
+    }
+
+    // Touch & swipe interactions
+    wrap.addEventListener('touchstart', e => {
+      if (!isMobileView()) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      pauseNow();
+    }, { passive: true });
+
+    wrap.addEventListener('touchend', e => {
+      if (!isMobileView()) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      const dy = e.changedTouches[0].clientY - touchStartY;
+      if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) {
+        goTo(index + (dx < 0 ? 1 : -1));
+      }
+      resumeLater(1500);
+    }, { passive: true });
+
+    wrap.addEventListener('touchcancel', () => resumeLater(1500), { passive: true });
+    wrap.addEventListener('pointerdown', () => { if (isMobileView()) pauseNow(); });
+    wrap.addEventListener('pointerup', () => { if (isMobileView()) resumeLater(1500); });
+    wrap.addEventListener('mouseenter', () => { if (isMobileView()) pauseNow(); });
+    wrap.addEventListener('mouseleave', () => { if (isMobileView()) resumeLater(800); });
+
+    // Dot clicks
+    dotsEl.addEventListener('click', e => {
+      const btn = e.target.closest('[data-mdot]');
+      if (!btn) return;
+      pauseNow();
+      goTo(Number(btn.dataset.mdot));
+      resumeLater(1800);
+    });
+
+    // React cleanly to viewport resize (desktop <-> mobile)
+    const mq = window.matchMedia('(max-width: 768px)');
+    const onResize = () => {
+      if (mq.matches) {
+        applyTransform();
+        startAuto();
+      } else {
+        stopAuto();
+        track.style.transform = '';
+      }
+    };
+    if (mq.addEventListener) mq.addEventListener('change', onResize);
+    else mq.addListener(onResize);
+
+    onResize();
+  }
+
+  /* -------------------------------------------------------------------
+     3. FLEET HORIZONTAL SLIDING CAROUSEL (with Modal)
      ------------------------------------------------------------------- */
   let currentSlide = 0;
   let carouselTimer = null;
@@ -188,7 +453,7 @@
 
     rail.innerHTML = window.FLEET_SLIDES.map((s, i) => `
       <div class="fleet-slide-item${i === 0 ? ' is-active' : ''}" data-open-vehicle="${s.id}">
-        <img src="${s.src}" alt="${s.title}" />
+        <img src="${s.src}" alt="Shade Transport ${s.title} operating from Lucknow HQ" loading="lazy" />
         <div class="fleet-slide-scrim">
           <span class="fleet-slide-tag">${s.tag}</span>
           <h3 class="fleet-slide-title">${s.title}</h3>
@@ -198,7 +463,7 @@
     `).join('');
 
     dots.innerHTML = window.FLEET_SLIDES.map((_, i) => `
-      <button type="button" class="carousel-dot${i === 0 ? ' is-active' : ''}" data-slide-to="${i}" aria-label="Go to slide ${i + 1}"></button>
+      <button type="button" class="carousel-dot${i === 0 ? ' is-active' : ''}" data-slide-to="${i}" aria-label="Go to fleet slide ${i + 1}"></button>
     `).join('');
 
     const total = window.FLEET_SLIDES.length;
@@ -216,13 +481,11 @@
       if (btn) goToSlide(Number(btn.dataset.slideTo));
     });
 
-    // Click slide to inspect vehicle modal
     rail.addEventListener('click', e => {
       const slide = e.target.closest('[data-open-vehicle]');
       if (slide) openVehicleModal(Number(slide.dataset.openVehicle));
     });
 
-    // Auto-slide every 4.2s, pause on hover
     const startAuto = () => {
       clearInterval(carouselTimer);
       carouselTimer = setInterval(() => goToSlide(currentSlide + 1), 4200);
@@ -231,69 +494,27 @@
     wrap?.addEventListener('mouseenter', () => clearInterval(carouselTimer));
     wrap?.addEventListener('mouseleave', startAuto);
 
-    // Touch swipe support
     let startX = 0;
-    wrap?.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, { passive: true });
+    wrap?.addEventListener('touchstart', e => {
+      startX = e.touches[0].clientX;
+      clearInterval(carouselTimer);
+    }, { passive: true });
     wrap?.addEventListener('touchend', e => {
       const dx = e.changedTouches[0].clientX - startX;
       if (Math.abs(dx) > 48) goToSlide(currentSlide + (dx < 0 ? 1 : -1));
+      startAuto();
     }, { passive: true });
 
     startAuto();
   }
 
-  function renderFleetCatalog(filter = 'all') {
-    const grid = $('#fleetCatalogGrid');
-    if (!grid) return;
-    const list = filter === 'all'
-      ? window.FLEET_DATA
-      : window.FLEET_DATA.filter(v => v.category === filter);
-
-    grid.innerHTML = list.map(v => `
-      <article class="vehicle-card" data-vehicle-id="${v.id}">
-        <div class="vehicle-card-img">
-          <img src="${v.image}" alt="${v.title}" loading="lazy" />
-          <span class="vehicle-badge">${v.badge}</span>
-        </div>
-        <div class="vehicle-card-body">
-          <div class="vehicle-card-meta">
-            <span>${v.index}</span>
-            <span>View Specs →</span>
-          </div>
-          <h3>${v.title}</h3>
-          <p class="vehicle-card-model">${v.model}</p>
-          <div class="vehicle-card-specs">
-            <span>${v.capacity}</span>
-            <span style="color:var(--ink-muted); font-weight:500;">${v.dimensions}</span>
-          </div>
-        </div>
-      </article>
-    `).join('');
-  }
-
-  function initFleetFilters() {
-    const bar = $('#fleetFilters');
-    const grid = $('#fleetCatalogGrid');
-    bar?.addEventListener('click', e => {
-      const btn = e.target.closest('[data-filter]');
-      if (!btn) return;
-      $$('.filter-pill', bar).forEach(b => b.classList.remove('is-active'));
-      btn.classList.add('is-active');
-      renderFleetCatalog(btn.dataset.filter);
-    });
-    grid?.addEventListener('click', e => {
-      const card = e.target.closest('[data-vehicle-id]');
-      if (card) openVehicleModal(Number(card.dataset.vehicleId));
-    });
-  }
-
   function openVehicleModal(id) {
     const v = window.FLEET_DATA.find(x => x.id === id);
     if (!v) return;
-    $('#modalBadge').textContent = `CLASS ${v.index} · ${v.badge}`;
+    $('#modalBadge').textContent = `CLASS ${v.index} • ${v.badge}`;
     $('#modalTitle').textContent = v.title;
     $('#modalBody').innerHTML = `
-      <img src="${v.image}" alt="${v.model}" class="modal-hero-img" />
+      <img src="${v.image}" alt="Shade Transport ${v.model} commercial truck" class="modal-hero-img" />
       <p style="font-family:var(--font-mono); font-size:0.82rem; color:var(--accent); font-weight:600; margin-bottom:6px;">${v.model}</p>
       <p style="font-size:0.92rem; color:var(--ink-muted); line-height:1.6;">${v.desc}</p>
       <div class="modal-specs">
@@ -303,10 +524,10 @@
         <div class="spec-box"><strong>Key Corridors</strong><span>${v.routes}</span></div>
       </div>
       <div class="modal-actions">
-        <a href="${WA_BASE}${encodeURIComponent(`Hi Shade Transport, I want to book the ${v.title} (${v.capacity}). Please share rates and availability.`)}" target="_blank" rel="noopener noreferrer" class="btn-whatsapp" style="flex:1;">
-          Book via WhatsApp (24/7)
+        <a href="${WA_BASE}${encodeURIComponent(`Hi Shade Transport, I want to request a quote for ${v.title} (${v.capacity}).`)}" target="_blank" rel="noopener noreferrer" class="btn-whatsapp" style="flex:1;">
+          Request Quote via WhatsApp
         </a>
-        <a href="tel:+919956750380" class="btn-orange">Call Hotline</a>
+        <a href="tel:+919956750380" class="btn-orange">Call +91 99567 50380</a>
       </div>
     `;
     $('#vehicleModal').classList.add('is-open');
@@ -319,7 +540,7 @@
   }
 
   /* -------------------------------------------------------------------
-     3. INTERACTIVE PAN-INDIA NETWORK MAP & JOURNEY TIMELINE
+     4. INTERACTIVE LUCKNOW HQ NETWORK MAP (500px desktop / 300px mobile)
      ------------------------------------------------------------------- */
   let selectedNodeId = 'delhi';
   let activeMapFilter = 'all';
@@ -333,40 +554,10 @@
   }
 
   function renderMap() {
-    const arcsG = $('#mapArcs');
-    const nodesG = $('#mapNodes');
-    if (!arcsG || !nodesG) return;
-
-    const hub = window.NETWORK_NODES.find(n => n.id === 'lucknow');
     const nodes = getFilteredNodes();
-
     if (!nodes.some(n => n.id === selectedNodeId)) {
       selectedNodeId = nodes.find(n => n.id !== 'lucknow')?.id || 'lucknow';
     }
-
-    arcsG.innerHTML = nodes.filter(n => n.id !== 'lucknow').map(n => {
-      const mx = (hub.x + n.x) / 2;
-      const my = (hub.y + n.y) / 2 - 22;
-      const isAct = n.id === selectedNodeId;
-      return `<path class="route-arc${isAct ? ' is-active' : ''}" d="M${hub.x},${hub.y} Q${mx},${my} ${n.x},${n.y}" />`;
-    }).join('');
-
-    nodesG.innerHTML = nodes.map(n => {
-      const isHub = n.type === 'hub';
-      const isPort = n.type === 'port';
-      const isAct = n.id === selectedNodeId;
-      const r = isHub ? 8.5 : (isAct ? 7 : 5);
-      const fill = isHub ? '#FFFFFF' : (isPort ? '#FFB020' : '#F2541B');
-      const showLabel = isHub || isAct || ['delhi', 'mumbai', 'kolkata', 'bengaluru', 'chennai', 'mundra', 'guwahati'].includes(n.id);
-      return `
-        <g data-node-id="${n.id}">
-          ${isAct || isHub ? `<circle cx="${n.x}" cy="${n.y}" r="${r + 6}" fill="rgba(242,84,27,0.22)" />` : ''}
-          <circle class="node-dot" cx="${n.x}" cy="${n.y}" r="${r}" fill="${fill}" stroke="#1B0B05" stroke-width="1.5" />
-          ${showLabel ? `<text class="node-label" x="${n.x + 11}" y="${n.y + 3}" ${isAct || isHub ? 'style="fill:#FFFFFF;font-weight:700;"' : ''}>${n.name}</text>` : ''}
-        </g>
-      `;
-    }).join('');
-
     renderNodeDetail(nodes);
   }
 
@@ -380,30 +571,30 @@
       <div>
         <span class="node-detail-tag">${node.tag}</span>
         <h3 style="margin-top:6px;">${node.fullName}</h3>
-        <p style="margin-top:8px; font-size:0.9rem; color:var(--ink-light-muted); line-height:1.55;">
+        <p style="margin-top:8px; font-size:0.9rem; color:rgba(255,255,255,0.78); line-height:1.55;">
           ${node.corridor}
         </p>
       </div>
       <div class="node-metrics">
         <div class="node-metric">
           <strong>${node.distance === 0 ? 'HQ' : node.distance + ' km'}</strong>
-          <span>From Lucknow Hub</span>
+          <span>From Lucknow HQ</span>
         </div>
         <div class="node-metric">
           <strong>${node.time}</strong>
-          <span>Est. Transit Window</span>
+          <span>Est. transit window</span>
         </div>
       </div>
       <div>
-        <div style="font-family:var(--font-mono); font-size:0.7rem; color:var(--ink-light-subtle); letter-spacing:0.08em; margin-bottom:10px;">QUICK CORRIDOR SELECT</div>
+        <div style="font-family:var(--font-mono); font-size:0.7rem; color:rgba(255,255,255,0.58); letter-spacing:0.08em; margin-bottom:10px;">QUICK CORRIDOR SELECT</div>
         <div class="node-quick-pills">
           ${quickList.map(n => `
             <button type="button" class="node-quick-pill${n.id === selectedNodeId ? ' is-active' : ''}" data-pick-node="${n.id}">${n.name}</button>
           `).join('')}
         </div>
       </div>
-      <a href="${WA_BASE}${encodeURIComponent(`Hi Shade Transport, please share freight rates from Lucknow to ${node.fullName}.`)}" target="_blank" rel="noopener noreferrer" class="btn-orange" style="width:fit-content;">
-        <span>Quote Lucknow → ${node.name}</span>
+      <a href="${WA_BASE}${encodeURIComponent(`Hi Shade Transport, I would like to request a freight quote from Lucknow to ${node.fullName}.`)}" target="_blank" rel="noopener noreferrer" class="btn-orange" style="width:fit-content;">
+        <span>Request a Freight Quote</span>
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
       </a>
     `;
@@ -434,20 +625,8 @@
     });
   }
 
-  function renderTimeline() {
-    const el = $('#journeyTimeline');
-    if (!el) return;
-    el.innerHTML = window.JOURNEY_MILESTONES.map((m, i) => `
-      <div class="timeline-item reveal reveal-delay-${(i % 4) + 1}">
-        <div class="timeline-year">${m.year}</div>
-        <h4>${m.title}</h4>
-        <p>${m.desc}</p>
-      </div>
-    `).join('');
-  }
-
   /* -------------------------------------------------------------------
-     4. REVIEWS, DIRECTORS & FAQ
+     5. REVIEWS, DIRECTORS & FAQ
      ------------------------------------------------------------------- */
   function renderReviews() {
     const grid = $('#reviewsGrid');
@@ -522,12 +701,11 @@
   }
 
   /* -------------------------------------------------------------------
-     5. SCROLL CHOREOGRAPHY: Parallax, Progress, Reveals, Sticky Spy
+     6. NATURAL SCROLL EFFECTS (Zero Wheel Hijacking!)
      ------------------------------------------------------------------- */
   function initScrollEffects() {
     const header = $('#siteHeader');
     const progress = $('#scrollProgress');
-    const heroBg = $('#heroParallax');
 
     let ticking = false;
     function updateScroll() {
@@ -536,10 +714,8 @@
       const ratio = docH > 0 ? Math.min(1, y / docH) : 0;
 
       if (progress) progress.style.transform = `scaleX(${ratio})`;
-      if (header) header.classList.toggle('is-scrolled', y > 48);
-      if (heroBg && y < window.innerHeight * 1.2) {
-        heroBg.style.transform = `translate3d(0, ${y * 0.28}px, 0)`;
-      }
+      // Adaptive dark frosted header after scrolling past 80px
+      if (header) header.classList.toggle('is-scrolled', y > 80);
       ticking = false;
     }
 
@@ -551,7 +727,7 @@
     }, { passive: true });
     updateScroll();
 
-    // Reveal Observer for cards & headings
+    // Gentle reveal observer for lower section cards
     const revealObs = new IntersectionObserver(entries => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
@@ -559,12 +735,13 @@
           revealObs.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
 
-    $$('.reveal, .editorial-slide-card, .industry-slide-card').forEach(el => revealObs.observe(el));
+    $$('.reveal').forEach(el => revealObs.observe(el));
 
-    // Sticky Slide-Stack Scroll-Spy (updates counter + progress bar!)
+    // Natural Scroll-Spy for Desktop sticky column indicator
     const spyObs = new IntersectionObserver(entries => {
+      if (isMobileView()) return;
       entries.forEach(entry => {
         if (!entry.isIntersecting) return;
         const type = entry.target.dataset.spy;
@@ -581,23 +758,25 @@
           $$('#industryJumpList .sticky-jump-item').forEach((b, i) => b.classList.toggle('is-active', i === idx));
         }
       });
-    }, { rootMargin: '-38% 0px -42% 0px', threshold: 0.01 });
+    }, { rootMargin: '-32% 0px -48% 0px', threshold: 0.01 });
 
     $$('[data-spy]').forEach(el => spyObs.observe(el));
 
-    // Jump buttons
+    // Smooth jump links & industry-to-fleet link
     document.addEventListener('click', e => {
       const jump = e.target.closest('[data-jump]');
       if (jump) {
         const target = document.getElementById(jump.dataset.jump);
-        target?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (target) {
+          const y = target.getBoundingClientRect().top + window.scrollY - 120;
+          window.scrollTo({ top: y, behavior: 'smooth' });
+        }
       }
       const filterCard = e.target.closest('[data-jump-filter]');
-      if (filterCard) {
+      if (filterCard && !isMobileView()) {
         const f = filterCard.dataset.jumpFilter;
         const slideMap = { container: 1, specialized: 2, heavy: 0, light: 3, mini: 4 };
-        const targetIdx = slideMap[f] ?? 0;
-        const dot = $(`#fleetCarouselDots [data-slide-to="${targetIdx}"]`);
+        const dot = $(`#fleetCarouselDots [data-slide-to="${slideMap[f] ?? 0}"]`);
         dot?.click();
         $('#fleet')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
@@ -632,7 +811,7 @@
   }
 
   /* -------------------------------------------------------------------
-     6. GLOBAL UI: Mobile Menu, Modal Close, Callback Form, Esc Key
+     7. GLOBAL UI: Hamburger Menu, Modal, Callback Form, Esc Key
      ------------------------------------------------------------------- */
   function initUI() {
     const drawer = $('#mobileDrawer');
@@ -665,7 +844,7 @@
       const val = input.value.trim();
       if (!val) return;
       input.value = '';
-      showToast(`Thank you! Redirecting dispatch callback for ${val}…`);
+      showToast(`Thank you! Opening WhatsApp callback for ${val}…`);
       setTimeout(() => {
         window.open(`${WA_BASE}${encodeURIComponent(`Hi Shade Transport, please call me back regarding freight rates. Contact: ${val}`)}`, '_blank', 'noopener');
       }, 650);
@@ -675,18 +854,22 @@
   /* -------------------------------------------------------------------
      BOOT
      ------------------------------------------------------------------- */
+  initHeroScrollFrames();
   renderKPIs();
   renderMarquee();
-  renderServicesSlides();
-  renderIndustriesSlides();
+  renderServicesCards();
+  renderIndustriesCards();
   renderWhyFeatures();
   renderFleetCarousel();
   renderMap();
   initMapEvents();
-  renderTimeline();
   renderReviews();
   renderDirectors();
   renderFAQ();
   initScrollEffects();
   initUI();
+
+  // Initialize mobile-only horizontal auto-sliding carousels (<= 768px)
+  createMobileAutoSlider('#servicesCarouselWrap', '#servicesStack', '#servicesMobileDots', MOBILE_SLIDE_INTERVAL_MS);
+  createMobileAutoSlider('#industriesCarouselWrap', '#industriesStack', '#industriesMobileDots', MOBILE_SLIDE_INTERVAL_MS);
 })();

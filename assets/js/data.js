@@ -3,9 +3,9 @@
 window.COMPANY = {
   name: "Shade Transport Private Limited",
   shortName: "Shade Transport",
-  tagline: "Across all 28 Indian States & Major Seaports",
+  tagline: "Across all 28 Indian states, union territories & 9 major seaports",
   location: "Lucknow, Uttar Pradesh",
-  phone: "+91 9956750380",
+  phone: "+91 99567 50380",
   phoneHref: "tel:+919956750380",
   whatsapp: "919956750380",
   email: "shadetransportlko@gmail.com",
@@ -22,14 +22,14 @@ window.COMPANY = {
 };
 
 window.KPI_STATS = [
-  { value: 99.2, decimals: 1, suffix: "%", label: "On-Time Delivery Rate" },
-  { value: 24, decimals: 0, suffix: "/7", label: "Live Dispatch & GPS Tracking" },
-  { value: 52, decimals: 0, suffix: "+", label: "Trusted Partners Across India" },
-  { value: 4788, decimals: 0, suffix: "+", label: "Shipments Delivered", comma: true }
+  { value: 99.2, decimals: 1, suffix: "%", label: "On-time delivery rate" },
+  { value: 24, decimals: 0, suffix: "/7", label: "Live dispatch & GPS tracking" },
+  { value: 52, decimals: 0, suffix: "+", label: "Trusted enterprise partners across India" },
+  { value: 4788, decimals: 0, suffix: "+", label: "Shipments delivered", comma: true }
 ];
 
 window.CLIENTS_DATA = [
-  { short: "CWC", name: "Central Warehousing Corp.", cls: "wm-serif" },
+  { short: "CWC", name: "Central Warehousing Corporation", cls: "wm-serif" },
   { short: "DUROPLY", name: "Duroply Industries", cls: "wm-bold" },
   { short: "FAIRMATE", name: "Fairmate Chemicals", cls: "wm-clean" },
   { short: "SALDAR", name: "Saldar Logistics", cls: "wm-geo" },
@@ -40,105 +40,116 @@ window.CLIENTS_DATA = [
   { short: "RAILWAYS", name: "Indian Railways", cls: "wm-serif" }
 ];
 
-// Services Sticky Slide Stack (Light Section — mirrors LogiNord "Logistics that fit your needs.")
+// Services Sticky Slide Stack (Light Section)
 window.SERVICES_SLIDES = [
   {
     index: "01",
     eyebrow: "FTL FREIGHT",
-    title: "Full Truckload (FTL)",
-    desc: "Dedicated non-stop trucks assigned exclusively to your consignment from Lucknow to any destination or port across India. Direct point-to-point transit with zero intermediate handling.",
+    title: "Full Truckload (FTL) Transport",
+    desc: "Dedicated non-stop trucks assigned exclusively to your consignment from Lucknow HQ to any destination or seaport across India. Direct point-to-point transit with zero intermediate handling.",
     tags: ["Direct Highway Transit", "Sealed Containers", "24/7 Monitored"],
     image: "assets/images/tata-signa.jpg",
-    cta: "Book FTL via WhatsApp",
-    msg: "Hi Shade Transport, I want to inquire about Full Truckload (FTL) service."
+    alt: "Shade Transport Full Truckload container truck operating from Lucknow HQ",
+    cta: "Request FTL Quote",
+    msg: "Hi Shade Transport, I want to request a quote for Full Truckload (FTL) transport."
   },
   {
     index: "02",
     eyebrow: "PART TRUCKLOAD",
-    title: "Part Truckload (PTL / Parcel)",
-    desc: "Economical shared cargo transportation for smaller commercial shipments that do not require an entire vehicle. Scheduled regional departures connecting Lucknow to major economic hubs.",
+    title: "Part Truckload (PTL) & Parcel",
+    desc: "Economical shared cargo transportation for smaller commercial shipments that do not require an entire vehicle. Scheduled regional departures connect Lucknow to major economic hubs across India.",
     tags: ["Cost Efficient", "Scheduled Departures", "Hub Consolidation"],
     image: "assets/images/eicher-lcv.jpg",
-    cta: "Inquire Part Load",
-    msg: "Hi Shade Transport, I have a part-load parcel consignment."
+    alt: "Shade Transport Eicher light commercial vehicle for Part Truckload and parcel freight",
+    cta: "Request PTL Quote",
+    msg: "Hi Shade Transport, I have a Part Truckload (PTL) parcel consignment."
   },
   {
     index: "03",
     eyebrow: "WAREHOUSING",
     title: "Warehousing & Distribution",
-    desc: "Strategically located storage, transshipment, and distribution facilities in Transport Nagar, Lucknow with 24/7 security, material handling equipment, and inventory control.",
+    desc: "Strategically located storage, transshipment, and distribution facilities in Transport Nagar, Lucknow, with 24/7 security, material handling equipment, and inventory control.",
     tags: ["Transport Nagar Lucknow", "Safe Staging", "24/7 Security"],
     image: "assets/images/shade-logistics-hub.jpg",
+    alt: "Shade Transport warehousing and distribution hub in Transport Nagar, Lucknow",
     cta: "Inquire Warehousing",
-    msg: "Hi Shade Transport, I am interested in warehousing and staging at Transport Nagar Lucknow."
+    msg: "Hi Shade Transport, I am interested in warehousing and distribution at Transport Nagar, Lucknow."
   },
   {
     index: "04",
     eyebrow: "COLD CHAIN REEFER",
-    title: "Refrigerated Transport",
-    desc: "Precision refrigerated trucks maintaining temperatures from -25°C to +15°C for pharmaceuticals, vaccines, dairy products, and perishable agricultural commodities.",
+    title: "Pharmaceutical & Cold Chain Logistics",
+    desc: "Precision refrigerated reefer trucks maintaining temperatures from -25°C to +15°C for pharmaceuticals, vaccines, dairy products, and perishable agricultural commodities.",
     tags: ["Continuous Temp Log", "Pharma Grade", "Express Transit"],
     image: "assets/images/indian-reefer-truck.jpg",
+    alt: "Shade Transport temperature-controlled refrigerated reefer truck for pharmaceutical logistics",
     cta: "Request Cold Chain",
-    msg: "Hi Shade Transport, I need refrigerated reefer vehicle service."
+    msg: "Hi Shade Transport, I need refrigerated cold-chain reefer transport."
   },
   {
     index: "05",
     eyebrow: "INDUSTRIAL & SEAPORTS",
-    title: "Industrial & Port Logistics",
-    desc: "Direct highway and container hauling connecting manufacturing facilities in UP to India's primary seaports (JNPT, Mundra, Kandla, Chennai, Vizag, Haldia) and inland dry ports (ICDs).",
+    title: "Seaport & Container Freight",
+    desc: "Direct highway and container hauling connecting manufacturing enterprises in Uttar Pradesh to India's major seaports (JNPT, Mundra, Kandla, Chennai, Vizag, Haldia) and inland dry ports (ICDs).",
     tags: ["Port Container Haulage", "Heavy Plant Machinery", "ODC Cargo"],
     image: "assets/images/tata-prima-trailer.jpg",
-    cta: "View Port Network",
-    href: "#network"
+    alt: "Shade Transport 40ft flatbed trailer hauling container freight toward Indian seaports",
+    cta: "Request Port Freight",
+    msg: "Hi Shade Transport, I need seaport or industrial container freight."
   },
   {
     index: "06",
     eyebrow: "MOVERS & PACKERS",
-    title: "Packers & Movers",
-    desc: "Professional residential and corporate relocation in Lucknow and interstate. Complete 5-layer protective packing, cautious handling of delicate glassware, furniture assembly, and doorstep unpacking.",
+    title: "Packers & Movers Relocation",
+    desc: "Professional residential and enterprise relocation in Lucknow and interstate. Complete 5-layer protective packing, careful handling of fragile items, furniture assembly, and doorstep unpacking.",
     tags: ["5-Layer Bubble Packing", "Trained Crew", "Transit Insurance"],
     image: "assets/images/shade-packers-team.jpg",
-    cta: "Plan Home Move",
-    msg: "Hi Shade Transport, I want to plan a home or office move with your movers and packers team."
+    alt: "Shade Transport packers and movers relocation crew handling protected cargo in Lucknow",
+    cta: "Plan Relocation",
+    msg: "Hi Shade Transport, I want to plan a residential or office relocation with your packers and movers team."
   }
 ];
 
-// Industries Sticky Slide Stack (Dark Espresso Section — mirrors LogiNord "Built for Critical Industries.")
+// Industries Sticky Slide Stack (Dark Espresso Section)
 window.INDUSTRIES_SLIDES = [
   {
     index: "01",
     title: "FMCG, Retail & E-Commerce",
-    desc: "Weatherproof 20ft–32ft SXL/MXL closed containers and fast last-mile Tata Ace pickups engineered for high-velocity retail replenishment.",
+    desc: "Weatherproof 20ft to 32ft SXL/MXL closed containers and fast last-mile Tata Ace pickups engineered for high-velocity retail and e-commerce replenishment.",
     image: "assets/images/indian-closed-container.jpg",
+    alt: "Closed container truck transporting FMCG, retail, and e-commerce cargo across India",
     fleetFilter: "container"
   },
   {
     index: "02",
-    title: "Pharmaceutical & Cold Chain",
-    desc: "Active Thermo King insulated reefers holding exact -25°C to +25°C across express corridors for vaccines, medicines, dairy, and frozen produce.",
+    title: "Pharmaceutical & Cold Chain Logistics",
+    desc: "Active Thermo King insulated reefers holding exact temperatures from -25°C to +25°C across express corridors for vaccines, medicines, dairy, and frozen produce.",
     image: "assets/images/industry-pharma-coldchain.jpg",
+    alt: "Temperature-controlled pharmaceutical cold-chain storage and logistics aisle",
     fleetFilter: "specialized"
   },
   {
     index: "03",
     title: "Industrial & Manufacturing",
-    desc: "Multi-axle 10–14 wheeler trucks, open-body platforms, and flatbed trailers built for steel coils, cement, construction pipes, and plant machinery.",
+    desc: "Multi-axle 10- to 14-wheeler trucks, open-body platforms, and flatbed trailers built for steel coils, cement, construction pipes, and heavy plant machinery.",
     image: "assets/images/tata-signa.jpg",
+    alt: "Heavy multi-axle truck carrying industrial and manufacturing freight on Indian highway",
     fleetFilter: "heavy"
   },
   {
     index: "04",
-    title: "Seaports & Container Depots",
-    desc: "Direct port-to-plant 40ft container haulage linking Lucknow & UP industries to JNPT, Mundra, Kandla, Chennai, Vizag, Kolkata & ICD Dadri/Kanpur.",
+    title: "Seaport & Container Freight",
+    desc: "Direct port-to-plant 40ft container haulage linking Lucknow and Uttar Pradesh enterprises to JNPT, Mundra, Kandla, Chennai, Vizag, Kolkata, and ICD Dadri/Kanpur.",
     image: "assets/images/industry-port-containers.jpg",
+    alt: "Aerial view of Indian maritime container port yard and gantry cranes at golden hour",
     fleetFilter: "specialized"
   },
   {
     index: "05",
-    title: "Household & Corporate Relocation",
-    desc: "Carpet-lined cushioned moving vans (14ft–22ft) with blankets, safety straps, and trained packing crews relocating 1 BHK to 4+ BHK across 28 states.",
+    title: "Household & Enterprise Relocation",
+    desc: "Carpet-lined cushioned moving vans (14ft to 22ft) with blankets, safety straps, and trained packing crews relocating homes and offices across all 28 Indian states.",
     image: "assets/images/shade-packers-team.jpg",
+    alt: "Dedicated padded van and packing crew for household and enterprise relocation",
     fleetFilter: "container"
   }
 ];
@@ -467,27 +478,27 @@ window.DIRECTORS_DATA = [
 // Verified Google Reviews
 window.REVIEWS_DATA = [
   {
-    quote: "Good service at cheap price. They handled our commercial goods transport from Lucknow to Kanpur with great efficiency and on-time delivery.",
+    quote: "Good service at reasonable rates. They handled our commercial goods transport from Lucknow to Kanpur with strong efficiency and on-time delivery.",
     author: "Prashant Srivastava",
-    source: "Google Review · Commercial Shipper",
+    source: "Google Review • Commercial Shipper",
     rating: 5
   },
   {
-    quote: "Delivered on time with reasonable prices. Their 24/7 helpline answered immediately when our vehicle required night dispatch. Highly recommended!",
+    quote: "Delivered on time at competitive prices. Their 24/7 helpline answered immediately when our vehicle required night dispatch. Highly recommended.",
     author: "Ankit Mishra",
-    source: "Google Review · Verified Shipper",
+    source: "Google Review • Verified Shipper",
     rating: 5
   },
   {
-    quote: "Nice and good experience with their household packers and movers service. Shifted our complete 3 BHK from Nilmatha to Delhi NCR safely.",
+    quote: "Smooth experience with their household packers and movers service. They shifted our complete 3 BHK from Nilmatha to Delhi NCR safely.",
     author: "Sunita Sharma",
-    source: "Google Review · Household Shifting",
+    source: "Google Review • Household Relocation",
     rating: 5
   },
   {
-    quote: "Over 4,788+ shipments delivered and 52+ corporate partners trusting Shade Transport for GST-compliant freight, containers, and port corridors across India.",
+    quote: "Over 4,788+ shipments delivered and 52+ enterprise partners trusting Shade Transport for GST-compliant freight, containers, and port corridors across India.",
     author: "4.5 ★ Verified Rating",
-    source: "60+ Google Reviews · Lucknow HQ",
+    source: "60+ Google Reviews • Lucknow HQ",
     rating: 5,
     highlight: true
   }
@@ -497,22 +508,22 @@ window.REVIEWS_DATA = [
 window.FAQ_DATA = [
   {
     q: "Do you operate 24 hours a day, 7 days a week?",
-    a: "Yes. Shade Transport Private Limited maintains a 24/7 live dispatch desk and highway breakdown assistance network. You can reach our operations coordinators at +91 9956750380 day or night for vehicle bookings, transit updates, or urgent assistance."
+    a: "Yes. Shade Transport Private Limited maintains a 24/7 live dispatch desk and highway breakdown assistance network. You can reach our operations coordinators at +91 99567 50380 day or night for vehicle bookings, transit updates, or urgent assistance."
   },
   {
     q: "Which seaports and dry ports do you connect from Lucknow?",
-    a: "We provide dedicated highway container and trailer logistics connecting Uttar Pradesh to major seaports including JNPT / Nhava Sheva (Mumbai), Mundra Port, Kandla Port, Chennai Port, Visakhapatnam Port, and Kolkata/Haldia Port, as well as Inland Container Depots like ICD Dadri and ICD Kanpur."
+    a: "We provide dedicated highway container and trailer logistics connecting Uttar Pradesh to major seaports including JNPT / Nhava Sheva (Mumbai), Mundra Port, Kandla Port, Chennai Port, Visakhapatnam Port, and Kolkata/Haldia Port, as well as Inland Container Depots such as ICD Dadri and ICD Kanpur."
   },
   {
     q: "Where is Shade Transport Private Limited based in Lucknow?",
     a: "Our registered corporate office is located at G-1/121, Transport Nagar, Phase 2, Kanpur Road, Lucknow – 226012. Our operational fleet hub and parking yard is located at Nilmatha Cantt, Vijay Nagar, Nilmatha, Lucknow – 226002."
   },
   {
-    q: "Do you provide movers and packers services outside of Lucknow?",
-    a: "Yes! While our primary packing crew is stationed in Lucknow, we handle interstate household and corporate shifting across 28 states in India with 5-layer bubble packing and dedicated padded vans."
+    q: "Do you provide packers and movers services outside of Lucknow?",
+    a: "Yes. While our primary packing crew is stationed in Lucknow, we handle interstate residential and enterprise relocation across all 28 Indian states with 5-layer bubble packing and dedicated padded vans."
   },
   {
     q: "Is transit insurance and GST invoicing provided?",
-    a: "Yes. As a registered corporate logistics provider (CIN: U63030UP2016PTC084403, GSTIN: 09AAXCS2378F1ZO), we provide 100% compliant GST invoices, consignment notes (bilty), and transit insurance coverage upon request."
+    a: "Yes. As a registered logistics corporation (CIN: U63030UP2016PTC084403, GSTIN: 09AAXCS2378F1ZO), we provide 100% compliant GST invoices, consignment notes (bilty), and transit insurance coverage upon request."
   }
 ];
