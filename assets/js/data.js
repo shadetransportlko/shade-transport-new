@@ -37,7 +37,12 @@ window.CLIENTS_DATA = [
   { short: "TICOM", name: "Ticom Heels", cls: "wm-clean" },
   { short: "D.R AUTO", name: "D.R Auto", cls: "wm-geo" },
   { short: "AMAZON", name: "Amazon India", cls: "wm-bold" },
-  { short: "RAILWAYS", name: "Indian Railways", cls: "wm-serif" }
+  { short: "RAILWAYS", name: "Indian Railways", cls: "wm-serif" },
+  { short: "DELHIVERY", name: "Delhivery Logistics", cls: "wm-bold" },
+  { short: "HAAD", name: "Haad Industries", cls: "wm-geo" },
+  { short: "SHALIMAR", name: "Shalimar Paints & Corp.", cls: "wm-serif" },
+  { short: "SVTN", name: "SVTN Construction", cls: "wm-bold" },
+  { short: "GAJANAN EV", name: "Gajanan EV Mobility", cls: "wm-clean" }
 ];
 
 // Services Sticky Slide Stack (Light Section)

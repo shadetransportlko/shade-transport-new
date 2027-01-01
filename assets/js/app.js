@@ -69,16 +69,128 @@ const MOBILE_SLIDE_INTERVAL_MS = 3000;
     `).join('');
   }
 
+  function getClientLogoSvg(short) {
+    switch (short) {
+      case 'AMAZON':
+        return `<svg viewBox="0 0 132 42" width="118" height="38" aria-hidden="true">
+          <text x="66" y="24" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="23" font-weight="800" fill="#111827" letter-spacing="-0.8">amazon</text>
+          <path d="M24 30 C48 42, 84 42, 108 29" fill="none" stroke="#FF9900" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M101 27.5 L110 28.5 L106.5 36.5" fill="none" stroke="#FF9900" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>`;
+      case 'RAILWAYS':
+        return `<svg viewBox="0 0 46 46" width="40" height="40" aria-hidden="true">
+          <circle cx="23" cy="23" r="20" fill="#0B3B8C"/>
+          <circle cx="23" cy="23" r="15.5" fill="none" stroke="#FACC15" stroke-width="1.6"/>
+          <circle cx="23" cy="23" r="11" fill="#FFFFFF"/>
+          <circle cx="23" cy="23" r="3" fill="#C8102E"/>
+          <g stroke="#0B3B8C" stroke-width="1.4">
+            <line x1="23" y1="12" x2="23" y2="34"/>
+            <line x1="12" y1="23" x2="34" y2="23"/>
+            <line x1="15.2" y1="15.2" x2="30.8" y2="30.8"/>
+            <line x1="30.8" y1="15.2" x2="15.2" y2="30.8"/>
+          </g>
+        </svg>`;
+      case 'CWC':
+        return `<svg viewBox="0 0 46 46" width="40" height="40" aria-hidden="true">
+          <rect x="3" y="3" width="40" height="40" rx="10" fill="#0B5E34"/>
+          <path d="M9 21 L23 11 L37 21 V35 H9 Z" fill="none" stroke="#FACC15" stroke-width="2.4" stroke-linejoin="round"/>
+          <rect x="17" y="24" width="12" height="11" fill="#FACC15" rx="1"/>
+          <line x1="17" y1="28" x2="29" y2="28" stroke="#0B5E34" stroke-width="1.4"/>
+          <line x1="17" y1="31.5" x2="29" y2="31.5" stroke="#0B5E34" stroke-width="1.4"/>
+        </svg>`;
+      case 'DUROPLY':
+        return `<svg viewBox="0 0 46 46" width="40" height="40" aria-hidden="true">
+          <rect x="3" y="3" width="40" height="40" rx="10" fill="#B91C1C"/>
+          <polygon points="10,18 23,11 36,18 23,25" fill="#FFFFFF"/>
+          <polygon points="10,24 23,31 36,24" fill="none" stroke="#FEE2E2" stroke-width="2.5" stroke-linejoin="round"/>
+          <polygon points="10,30 23,37 36,30" fill="none" stroke="#FCA5A5" stroke-width="2.5" stroke-linejoin="round"/>
+        </svg>`;
+      case 'FAIRMATE':
+        return `<svg viewBox="0 0 46 46" width="40" height="40" aria-hidden="true">
+          <polygon points="23,3 41,13 41,33 23,43 5,33 5,13" fill="#0066B3"/>
+          <path d="M16 14 H32 V19 H21 V22 H29 V27 H21 V34 H16 Z" fill="#FFFFFF"/>
+        </svg>`;
+      case 'SALDAR':
+        return `<svg viewBox="0 0 46 46" width="40" height="40" aria-hidden="true">
+          <rect x="3" y="3" width="40" height="40" rx="10" fill="#F2541B"/>
+          <path d="M11 28 L20 15 H27 L18 28 Z" fill="#FFFFFF"/>
+          <path d="M21 31 L30 18 H37 L28 31 Z" fill="rgba(255,255,255,0.78)"/>
+        </svg>`;
+      case 'HEMKO':
+        return `<svg viewBox="0 0 46 46" width="40" height="40" aria-hidden="true">
+          <rect x="3" y="3" width="40" height="40" rx="10" fill="#0F172A"/>
+          <path d="M13 12 H19 V20.5 H27 V12 H33 V34 H27 V25.5 H19 V34 H13 Z" fill="#38BDF8"/>
+          <rect x="19" y="20.5" width="8" height="5" fill="#F2541B"/>
+        </svg>`;
+      case 'TICOM':
+        return `<svg viewBox="0 0 46 46" width="40" height="40" aria-hidden="true">
+          <rect x="3" y="3" width="40" height="40" rx="10" fill="#7C2D12"/>
+          <polygon points="23,9 36,23 23,37 10,23" fill="none" stroke="#F59E0B" stroke-width="2.6"/>
+          <path d="M16 19 H30 M23 19 V30" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
+        </svg>`;
+      case 'D.R AUTO':
+        return `<svg viewBox="0 0 46 46" width="40" height="40" aria-hidden="true">
+          <rect x="3" y="3" width="40" height="40" rx="10" fill="#111827"/>
+          <path d="M10 30 A13 13 0 1 1 36 30" fill="none" stroke="#EF4444" stroke-width="3.2" stroke-linecap="round"/>
+          <line x1="23" y1="27" x2="31" y2="17" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round"/>
+          <circle cx="23" cy="27" r="3" fill="#F2541B"/>
+        </svg>`;
+      case 'DELHIVERY':
+        return `<svg viewBox="0 0 46 46" width="40" height="40" aria-hidden="true">
+          <rect x="3" y="3" width="40" height="40" rx="10" fill="#111827"/>
+          <path d="M12 13 H22 C29 13 33 17.5 33 23 C33 28.5 29 33 22 33 H12 Z" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M18 19 H22 C25 19 27 20.8 27 23 C27 25.2 25 27 22 27 H18 Z" fill="#EF4444"/>
+          <circle cx="34" cy="13" r="3" fill="#EF4444"/>
+        </svg>`;
+      case 'HAAD':
+        return `<svg viewBox="0 0 46 46" width="40" height="40" aria-hidden="true">
+          <rect x="3" y="3" width="40" height="40" rx="10" fill="#1E3A5F"/>
+          <path d="M12 12 H18 V20 H28 V12 H34 V34 H28 V25 H18 V34 H12 Z" fill="#FFFFFF"/>
+          <path d="M8 35 H38" stroke="#F59E0B" stroke-width="2.6" stroke-linecap="round"/>
+        </svg>`;
+      case 'SHALIMAR':
+        return `<svg viewBox="0 0 46 46" width="40" height="40" aria-hidden="true">
+          <rect x="3" y="3" width="40" height="40" rx="10" fill="#C8102E"/>
+          <path d="M23 9 C18 15 13 21 13 26.5 C13 32 17.5 36.5 23 36.5 C28.5 36.5 33 32 33 26.5 C33 21 28 15 23 9 Z" fill="#FACC15"/>
+          <path d="M23 15 C20 19.5 17 23.2 17 26.8 C17 30.2 19.7 32.8 23 32.8 C26.3 32.8 29 30.2 29 26.8" fill="none" stroke="#C8102E" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>`;
+      case 'SVTN':
+        return `<svg viewBox="0 0 46 46" width="40" height="40" aria-hidden="true">
+          <rect x="3" y="3" width="40" height="40" rx="10" fill="#D97706"/>
+          <polygon points="23,9 36,22 33,22 33,35 13,35 13,22 10,22" fill="#1F2937"/>
+          <rect x="19" y="25" width="8" height="10" fill="#FBBF24"/>
+          <line x1="15" y1="21" x2="31" y2="21" stroke="#FBBF24" stroke-width="2"/>
+        </svg>`;
+      case 'GAJANAN EV':
+        return `<svg viewBox="0 0 46 46" width="40" height="40" aria-hidden="true">
+          <rect x="3" y="3" width="40" height="40" rx="10" fill="#059669"/>
+          <polygon points="26,8 12,25 22,25 19,38 34,20 24,20" fill="#ECFDF5"/>
+        </svg>`;
+      default:
+        return '';
+    }
+  }
+
   function renderMarquee() {
     const track = $('#clientsMarquee');
     if (!track) return;
     const list = [...window.CLIENTS_DATA, ...window.CLIENTS_DATA];
-    track.innerHTML = list.map(c => `
-      <div class="client-chip">
-        <span class="client-wm ${c.cls}">${c.short}</span>
-        <span class="client-sub">${c.name}</span>
-      </div>
-    `).join('');
+    track.innerHTML = list.map(c => {
+      const isFullMark = c.short === 'AMAZON';
+      return `
+        <div class="partner-logo-card partner-brand-${c.short.toLowerCase().replace(/[^a-z0-9]/g, '')}">
+          ${isFullMark
+            ? `<div class="partner-full-svg">${getClientLogoSvg(c.short)}</div>`
+            : `<div class="partner-emblem">${getClientLogoSvg(c.short)}</div>
+               <div class="partner-text">
+                 <span class="client-wm ${c.cls}">${c.short}</span>
+                 <span class="client-sub">${c.name}</span>
+               </div>`
+          }
+          ${isFullMark ? `<span class="client-sub">${c.name}</span>` : ''}
+        </div>
+      `;
+    }).join('');
   }
 
   function renderServicesCards() {

@@ -748,27 +748,57 @@ button {
   font-weight: 500;
 }
 
-/* Infinite Logo Marquee */
+/* Eye-Catching Partner Logos Showcase Marquee */
 .marquee-band {
   border-top: 1px solid var(--border-light);
   border-bottom: 1px solid var(--border-light);
-  background: var(--bg-white);
-  padding: 28px 0;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FAF8F5 100%);
+  padding: 26px 0 32px;
   overflow: hidden;
   position: relative;
-  -webkit-mask-image: linear-gradient(to right, transparent, black 9%, black 91%, transparent);
-  mask-image: linear-gradient(to right, transparent, black 9%, black 91%, transparent);
+}
+
+.marquee-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-bottom: 20px;
+  padding: 0 20px;
+}
+
+.marquee-label span {
+  height: 1px;
+  width: clamp(28px, 6vw, 72px);
+  background: linear-gradient(90deg, transparent, rgba(242, 84, 27, 0.45), transparent);
+}
+
+.marquee-label strong {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--ink-muted);
+  text-align: center;
+}
+
+.marquee-viewport {
+  overflow: hidden;
+  width: 100%;
+  -webkit-mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
 }
 
 .marquee-track {
   display: flex;
-  align-items: center;
+  align-items: stretch;
   width: max-content;
-  gap: 56px;
-  animation: marqueeScroll 32s linear infinite;
+  gap: 18px;
+  padding: 6px 0 10px;
+  animation: marqueeScroll 42s linear infinite;
 }
 
-.marquee-band:hover .marquee-track {
+.marquee-viewport:hover .marquee-track {
   animation-play-state: paused;
 }
 
@@ -777,38 +807,74 @@ button {
   to { transform: translateX(-50%); }
 }
 
-.client-chip {
-  display: flex;
-  flex-direction: column;
+.partner-logo-card {
+  display: inline-flex;
   align-items: center;
-  gap: 2px;
-  opacity: 0.72;
-  transition: opacity 0.25s ease, transform 0.25s var(--ease-expo);
+  gap: 12px;
+  padding: 14px 22px;
+  min-width: 210px;
+  border-radius: 14px;
+  background: #FFFFFF;
+  border: 1px solid #E4DFD8;
+  box-shadow: 0 6px 20px rgba(17, 17, 17, 0.05);
+  transition: transform 0.3s var(--ease-expo), border-color 0.3s ease, box-shadow 0.3s ease;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
-.client-chip:hover {
-  opacity: 1;
-  transform: translateY(-2px);
+.partner-logo-card:hover {
+  transform: translateY(-4px) scale(1.02);
+  border-color: var(--accent);
+  box-shadow: 0 14px 32px rgba(242, 84, 27, 0.14);
+}
+
+.partner-emblem {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  filter: drop-shadow(0 3px 6px rgba(17, 17, 17, 0.12));
+}
+
+.partner-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.partner-brand-amazon {
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 0;
+  padding: 10px 24px;
+  min-width: 180px;
+}
+
+.partner-full-svg {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
 }
 
 .client-wm {
-  font-size: 1.25rem;
-  color: var(--ink);
-  letter-spacing: 0.04em;
-  line-height: 1.1;
+  font-size: 1.08rem;
+  color: #111111;
+  letter-spacing: 0.03em;
+  line-height: 1.15;
 }
 
-.wm-serif { font-family: Georgia, serif; font-weight: 700; letter-spacing: 0.06em; }
+.wm-serif { font-family: Georgia, serif; font-weight: 700; letter-spacing: 0.05em; }
 .wm-bold { font-weight: 800; letter-spacing: -0.02em; }
-.wm-clean { font-weight: 600; letter-spacing: 0.08em; }
-.wm-geo { font-family: var(--font-mono); font-weight: 700; letter-spacing: 0.06em; }
-.wm-wide { font-weight: 700; letter-spacing: 0.16em; }
+.wm-clean { font-weight: 700; letter-spacing: 0.06em; }
+.wm-geo { font-family: var(--font-mono); font-weight: 700; letter-spacing: 0.05em; }
+.wm-wide { font-weight: 800; letter-spacing: 0.11em; }
 
 .client-sub {
   font-size: 0.68rem;
-  color: var(--ink-subtle);
-  letter-spacing: 0.02em;
+  color: #5C554F;
+  font-weight: 500;
+  letter-spacing: 0.01em;
 }
 
 /* =====================================================================
