@@ -38,141 +38,19 @@ const MOBILE_SLIDE_INTERVAL_MS = 3000;
   }
 
   /* -------------------------------------------------------------------
-     0. HERO SCROLL-BASED VIDEO FRAME ANIMATION (240 frames, zero overlays)
+     0. HERO VIDEO AUTOPLAY GUARANTEE
      ------------------------------------------------------------------- */
-  function initHeroScrollFrames() {
-    const track = $('#home');
-    const canvas = $('#heroFrameCanvas');
-    if (!track || !canvas) return;
-    const ctx = canvas.getContext('2d', { alpha: false });
-    if (!ctx) return;
-
-    const TOTAL_FRAMES = 240;
-    const framePath = idx => `assets/hero-frames/frame_${String(idx).padStart(6, '0')}.jpg`;
-    const frames = new Array(TOTAL_FRAMES + 1); // 1-indexed
-    const loaded = new Array(TOTAL_FRAMES + 1).fill(false);
-
-    let targetFrame = 1;
-    let renderedFrame = 1;
-    let lastDrawnIdx = -1;
-    let needsDraw = true;
-    let rafActive = false;
-
-    function resizeCanvas() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = canvas.clientWidth || window.innerWidth;
-      const h = canvas.clientHeight || window.innerHeight;
-      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
-        canvas.width = Math.round(w * dpr);
-        canvas.height = Math.round(h * dpr);
-        needsDraw = true;
-        lastDrawnIdx = -1;
-      }
-      scheduleRender();
-    }
-
-    function findNearestLoaded(desired) {
-      if (loaded[desired]) return desired;
-      for (let d = 1; d < TOTAL_FRAMES; d++) {
-        if (desired - d >= 1 && loaded[desired - d]) return desired - d;
-        if (desired + d <= TOTAL_FRAMES && loaded[desired + d]) return desired + d;
-      }
-      return -1;
-    }
-
-    function drawCover(img) {
-      const cw = canvas.width;
-      const ch = canvas.height;
-      const iw = img.naturalWidth || 1280;
-      const ih = img.naturalHeight || 720;
-      const scale = Math.max(cw / iw, ch / ih);
-      const sw = cw / scale;
-      const sh = ch / scale;
-      const sx = (iw - sw) * 0.5;
-      const sy = (ih - sh) * 0.5;
-      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, cw, ch);
-    }
-
-    function updateTargetFromScroll() {
-      const rect = track.getBoundingClientRect();
-      const maxScroll = Math.max(1, track.offsetHeight - window.innerHeight);
-      const scrolled = Math.min(maxScroll, Math.max(0, -rect.top));
-      const progress = scrolled / maxScroll;
-      targetFrame = 1 + progress * (TOTAL_FRAMES - 1);
-      scheduleRender();
-    }
-
-    function renderTick() {
-      rafActive = false;
-      const diff = targetFrame - renderedFrame;
-      if (Math.abs(diff) > 0.08) {
-        renderedFrame += diff * 0.18;
-        needsDraw = true;
-      } else if (renderedFrame !== targetFrame) {
-        renderedFrame = targetFrame;
-        needsDraw = true;
-      }
-
-      if (needsDraw) {
-        const desiredIdx = Math.min(TOTAL_FRAMES, Math.max(1, Math.round(renderedFrame)));
-        const drawIdx = findNearestLoaded(desiredIdx);
-        if (drawIdx !== -1 && (drawIdx !== lastDrawnIdx || lastDrawnIdx === -1)) {
-          drawCover(frames[drawIdx]);
-          lastDrawnIdx = drawIdx;
-        }
-        needsDraw = false;
-      }
-
-      if (Math.abs(targetFrame - renderedFrame) > 0.08) {
-        scheduleRender();
-      }
-    }
-
-    function scheduleRender() {
-      if (!rafActive) {
-        rafActive = true;
-        requestAnimationFrame(renderTick);
-      }
-    }
-
-    // Build progressive load queue: Frame 1 first, then keyframes, then all remaining frames
-    const queue = [1];
-    const seen = new Set([1]);
-    for (let i = 9; i <= TOTAL_FRAMES; i += 8) {
-      if (!seen.has(i)) { queue.push(i); seen.add(i); }
-    }
-    if (!seen.has(TOTAL_FRAMES)) { queue.push(TOTAL_FRAMES); seen.add(TOTAL_FRAMES); }
-    for (let i = 2; i < TOTAL_FRAMES; i++) {
-      if (!seen.has(i)) { queue.push(i); seen.add(i); }
-    }
-
-    let qPos = 0;
-    const CONCURRENCY = 6;
-    function pumpQueue() {
-      if (qPos >= queue.length) return;
-      const idx = queue[qPos++];
-      const img = new Image();
-      img.decoding = 'async';
-      img.onload = () => {
-        frames[idx] = img;
-        loaded[idx] = true;
-        if (idx === 1 || Math.abs(idx - Math.round(renderedFrame)) <= 4) {
-          needsDraw = true;
-          lastDrawnIdx = -1;
-          scheduleRender();
-        }
-        pumpQueue();
-      };
-      img.onerror = () => pumpQueue();
-      img.src = framePath(idx);
-    }
-
-    window.addEventListener('resize', resizeCanvas, { passive: true });
-    window.addEventListener('scroll', updateTargetFromScroll, { passive: true });
-
-    resizeCanvas();
-    updateTargetFromScroll();
-    for (let c = 0; c < CONCURRENCY; c++) pumpQueue();
+  function initHeroVideo() {
+    const vid = $('.hero-bg-video');
+    if (!vid) return;
+    vid.muted = true;
+    const tryPlay = () => {
+      const p = vid.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    };
+    if (vid.readyState >= 2) tryPlay();
+    else vid.addEventListener('canplay', tryPlay, { once: true });
+    tryPlay();
   }
 
   /* -------------------------------------------------------------------
@@ -854,7 +732,7 @@ const MOBILE_SLIDE_INTERVAL_MS = 3000;
   /* -------------------------------------------------------------------
      BOOT
      ------------------------------------------------------------------- */
-  initHeroScrollFrames();
+  initHeroVideo();
   renderKPIs();
   renderMarquee();
   renderServicesCards();
